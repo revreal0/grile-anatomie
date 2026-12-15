@@ -78,7 +78,7 @@
     const s = stats(cap);
     return el("button", {
       class: "chap", type: "button", "aria-current": st.cap === cap ? "true" : "false", title: cap === "all" ? "Toate capitolele" : CAPS[cap],
-      onclick: () => { st.cap = cap; st.idx = 0; st.filter = "all"; $("#filter").value = "all"; render(true); },
+      onclick: () => { st.cap = cap; st.idx = 0; st.filter = "all"; $("#filter").value = "all"; closeSide(); render(true); },
     },
       el("span", { class: "chap-n", text: num }),
       el("span", { class: "chap-t", text: title }),
@@ -90,10 +90,8 @@
   };
   const renderChapters = () => {
     const nav = $("#chapters"); nav.textContent = "";
-    nav.append(chip("all", "14–25", "Toate"));
+    nav.append(chip("all", "Toate", "capitolele 14–25"));
     for (const c of caps) nav.append(chip(c, String(c), short(c)));
-    const cur = nav.querySelector('[aria-current="true"]');
-    if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - nav.clientWidth / 2 + cur.clientWidth / 2;
   };
 
   // ---------- harta întrebărilor ----------
@@ -322,6 +320,10 @@
   };
 
   // ---------- evenimente ----------
+  const side = $("#side"), scrim = $("#scrim");
+  function closeSide() { side.classList.remove("open"); scrim.hidden = true; $("#menuBtn").setAttribute("aria-expanded", "false"); }
+  $("#menuBtn").addEventListener("click", () => { side.classList.add("open"); scrim.hidden = false; $("#menuBtn").setAttribute("aria-expanded", "true"); });
+  scrim.addEventListener("click", closeSide);
   $("#prev").addEventListener("click", () => go(-1));
   $("#next").addEventListener("click", () => go(1));
   for (const b of document.querySelectorAll("[data-mode]")) b.addEventListener("click", () => { st.mode = b.dataset.mode; st.idx = 0; render(true); });
@@ -336,7 +338,7 @@
     save(); st.idx = 0; render(true);
   });
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape") { $("#zoom").hidden = true; return; }
+    if (ev.key === "Escape") { if (!$("#zoom").hidden) $("#zoom").hidden = true; else closeSide(); return; }
     const tag = (ev.target.tagName || "").toLowerCase();
     if ((tag === "input" && ev.target.type === "text") || tag === "select" || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if (ev.key === "ArrowLeft") { ev.preventDefault(); go(-1); return; }

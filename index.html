@@ -13,21 +13,27 @@
 <body>
 <a class="skip" href="#stage">Sari la întrebare</a>
 
-<header class="masthead">
-  <div class="wrap">
-    <div class="brand-row">
-      <p class="brand-title">Grile de anatomie</p>
-      <p class="brand-sub">Papilian, Ranga, Curs și atlasul Netter</p>
+<div class="shell">
+<aside class="side" id="side" aria-label="Capitole">
+  <div class="brand">
+    <p class="brand-title">Grile de anatomie</p>
+    <p class="brand-sub">Papilian, Ranga, Curs, Netter</p>
+  </div>
+  <nav class="chapters" id="chapters"></nav>
+  <div class="side-foot">
+    <button class="linkbtn" id="resetCap" type="button">Șterge progresul pentru selecția curentă</button>
+  </div>
+</aside>
+<main class="main" id="main">
+  <header class="top">
+    <button class="iconbtn menu" id="menuBtn" type="button" aria-label="Capitole" aria-controls="side" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="cap-head">
+      <p class="cap-num" id="capNum"></p>
+      <h1 class="cap-title" id="capTitle"></h1>
     </div>
-    <nav class="chapbar" id="chapters" aria-label="Capitole"></nav>
-  </div>
-</header>
-
-<main class="wrap main" id="main">
-  <div class="cap-head">
-    <p class="cap-num" id="capNum"></p>
-    <h1 class="cap-title" id="capTitle"></h1>
-  </div>
+  </header>
 
   <div class="controls">
     <div class="ctl">
@@ -74,9 +80,10 @@
   </nav>
   <footer class="foot">
     <p class="keys">Tastatură: ← → pentru navigare, A–E pentru variante, Enter pentru verificare.</p>
-    <button class="linkbtn" id="resetCap" type="button">Șterge progresul pentru selecția curentă</button>
   </footer>
 </main>
+</div>
+<div class="scrim" id="scrim" hidden></div>
 
 <div class="zoom" id="zoom" hidden role="dialog" aria-modal="true" aria-label="Imagine mărită">
   <button class="iconbtn zoom-close" id="zoomClose" type="button" aria-label="Închide imaginea mărită">
