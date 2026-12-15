@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Grile de anatomie – capitolele 14–25</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Sari la întrebare</a>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Capitole">
+    <div class="brand">
+      <p class="brand-title">Grile de anatomie</p>
+      <p class="brand-sub">Papilian, Ranga, Curs și atlasul Netter</p>
+    </div>
+    <nav id="chapters" class="chapters"></nav>
+    <div class="side-foot">
+      <button class="linkbtn" id="resetCap" type="button">Șterge progresul la capitolul curent</button>
+    </div>
+  </aside>
+
+  <main id="main" class="main" tabindex="-1">
+    <header class="top">
+      <button class="iconbtn menu" id="menuBtn" type="button" aria-label="Capitole" aria-controls="side" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="cap-head">
+        <p class="cap-num" id="capNum"></p>
+        <h1 class="cap-title" id="capTitle"></h1>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="seg" role="tablist" aria-label="Tip de întrebări">
+        <button role="tab" id="tabGrile" aria-selected="true" data-mode="grile" type="button">Grile</button>
+        <button role="tab" id="tabImg" aria-selected="false" data-mode="img" type="button">Imagini din atlas</button>
+      </div>
+      <label class="filter">
+        <span>Arată</span>
+        <select id="filter">
+          <option value="all">toate întrebările</option>
+          <option value="todo">doar nerezolvate</option>
+          <option value="wrong">doar greșite</option>
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" id="shuffle"> <span>Amestecă variantele</span></label>
+    </div>
+
+    <div class="ruler" id="ruler" aria-label="Harta întrebărilor"></div>
+
+    <section class="stage" id="stage" aria-live="polite"></section>
+
+    <nav class="pager" aria-label="Navigare între întrebări">
+      <button class="nav prev" id="prev" type="button" aria-label="Întrebarea anterioară">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <p class="count" id="count"></p>
+      <button class="nav next" id="next" type="button" aria-label="Întrebarea următoare">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </nav>
+    <p class="keys">Tastatură: ← → pentru navigare, A–E pentru variante, Enter pentru verificare.</p>
+  </main>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="zoom" id="zoom" hidden role="dialog" aria-modal="true" aria-label="Imagine mărită">
+  <button class="iconbtn zoom-close" id="zoomClose" type="button" aria-label="Închide imaginea mărită">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="zoom-body" id="zoomBody"></div>
+</div>
+<script src="data/quiz.js"></script>
+<script src="data/netter.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
