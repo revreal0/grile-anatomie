@@ -11,63 +11,73 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip" href="#main">Sari la întrebare</a>
-<div class="shell">
-  <aside class="side" id="side" aria-label="Capitole">
-    <div class="brand">
+<a class="skip" href="#stage">Sari la întrebare</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="brand-row">
       <p class="brand-title">Grile de anatomie</p>
       <p class="brand-sub">Papilian, Ranga, Curs și atlasul Netter</p>
     </div>
-    <nav id="chapters" class="chapters"></nav>
-    <div class="side-foot">
-      <button class="linkbtn" id="resetCap" type="button">Șterge progresul la capitolul curent</button>
-    </div>
-  </aside>
+    <nav class="chapbar" id="chapters" aria-label="Capitole"></nav>
+  </div>
+</header>
 
-  <main id="main" class="main" tabindex="-1">
-    <header class="top">
-      <button class="iconbtn menu" id="menuBtn" type="button" aria-label="Capitole" aria-controls="side" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-      <div class="cap-head">
-        <p class="cap-num" id="capNum"></p>
-        <h1 class="cap-title" id="capTitle"></h1>
+<main class="wrap main" id="main">
+  <div class="cap-head">
+    <p class="cap-num" id="capNum"></p>
+    <h1 class="cap-title" id="capTitle"></h1>
+  </div>
+
+  <div class="controls">
+    <div class="ctl">
+      <span class="ctl-lbl" id="lblTip">Întrebări</span>
+      <div class="seg" role="radiogroup" aria-labelledby="lblTip">
+        <button role="radio" data-mode="grile" type="button">Grile</button>
+        <button role="radio" data-mode="img" type="button">Imagini</button>
+        <button role="radio" data-mode="mix" type="button">Amestecate</button>
       </div>
-    </header>
-
-    <div class="controls">
-      <div class="seg" role="tablist" aria-label="Tip de întrebări">
-        <button role="tab" id="tabGrile" aria-selected="true" data-mode="grile" type="button">Grile</button>
-        <button role="tab" id="tabImg" aria-selected="false" data-mode="img" type="button">Imagini din atlas</button>
-      </div>
-      <label class="filter">
-        <span>Arată</span>
-        <select id="filter">
-          <option value="all">toate întrebările</option>
-          <option value="todo">doar nerezolvate</option>
-          <option value="wrong">doar greșite</option>
-        </select>
-      </label>
-      <label class="toggle"><input type="checkbox" id="shuffle"> <span>Amestecă variantele</span></label>
     </div>
+    <div class="ctl" id="ctlCloze">
+      <span class="ctl-lbl" id="lblCloze">La imagini</span>
+      <div class="seg" role="radiogroup" aria-labelledby="lblCloze">
+        <button role="radio" data-cloze="choice" type="button">Aleg varianta</button>
+        <button role="radio" data-cloze="text" type="button">Scriu răspunsul</button>
+      </div>
+    </div>
+    <label class="ctl filter">
+      <span class="ctl-lbl">Arată</span>
+      <select id="filter">
+        <option value="all">toate întrebările</option>
+        <option value="todo">doar nerezolvate</option>
+        <option value="wrong">doar greșite</option>
+      </select>
+    </label>
+    <div class="ctl toggles">
+      <label class="toggle"><input type="checkbox" id="shuffleQ"> <span>Amestecă ordinea întrebărilor</span></label>
+      <label class="toggle"><input type="checkbox" id="shuffle"> <span>Amestecă variantele de răspuns</span></label>
+    </div>
+  </div>
 
-    <div class="ruler" id="ruler" aria-label="Harta întrebărilor"></div>
+  <div class="ruler" id="ruler" aria-label="Harta întrebărilor"></div>
 
-    <section class="stage" id="stage" aria-live="polite"></section>
+  <section class="stage" id="stage" aria-live="polite" tabindex="-1"></section>
 
-    <nav class="pager" aria-label="Navigare între întrebări">
-      <button class="nav prev" id="prev" type="button" aria-label="Întrebarea anterioară">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
-      <p class="count" id="count"></p>
-      <button class="nav next" id="next" type="button" aria-label="Întrebarea următoare">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
-    </nav>
+  <nav class="pager" aria-label="Navigare între întrebări">
+    <button class="nav prev" id="prev" type="button" aria-label="Întrebarea anterioară">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <p class="count" id="count"></p>
+    <button class="nav next" id="next" type="button" aria-label="Întrebarea următoare">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </nav>
+  <footer class="foot">
     <p class="keys">Tastatură: ← → pentru navigare, A–E pentru variante, Enter pentru verificare.</p>
-  </main>
-</div>
-<div class="scrim" id="scrim" hidden></div>
+    <button class="linkbtn" id="resetCap" type="button">Șterge progresul pentru selecția curentă</button>
+  </footer>
+</main>
+
 <div class="zoom" id="zoom" hidden role="dialog" aria-modal="true" aria-label="Imagine mărită">
   <button class="iconbtn zoom-close" id="zoomClose" type="button" aria-label="Închide imaginea mărită">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
