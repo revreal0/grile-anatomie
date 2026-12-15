@@ -111,34 +111,56 @@
     if (cur) r.scrollLeft = cur.offsetLeft - r.clientWidth / 2 + cur.clientWidth / 2;
   };
 
-  const metaRow = (e, pillText, pillCls, hint) => el("p", { class: "qmeta" },
-    st.cap === "all" ? el("span", { class: "qcap", text: `Cap. ${e.it.cap}` }) : null,
-    el("span", { class: "pill" + (pillCls ? " " + pillCls : ""), text: pillText }),
-    el("span", { text: hint }));
+  const srcShort = (src) => /^Papilian/.test(src) ? "Papilian" : /^Curs/.test(src) ? "Curs" : /^Ranga/.test(src) ? "Ranga" : src;
+  const srcLine = (e) => {
+    const it = e.it, parts = [`${it.cap}. ${short(it.cap)}`];
+    if (e.k === "g") { parts.push(srcShort(it.src)); if (it.pg) parts.push(`Pag. ${it.pg}`); parts.push(it.tip === "CM" ? "Complement multiplu" : "Complement simplu"); }
+    else { const p = PLATES[it.page]; parts.push("Netter"); if (p.plate) parts.push(p.plate); }
+    return el("p", { class: "qsrc", text: parts.join(" · ") });
+  };
+  const stem = (text, tag = "legend") => el(tag, { class: "stem" }, el("span", { class: "qn", text: `${st.idx + 1}.` }), text);
+  const showEx = new Set();
+  const bulb = () => { const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("viewBox", "0 0 24 24"); sv.innerHTML = '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'; return sv; };
 
   // listă de variante (comună pentru grile și pentru imagini)
   const optionList = (id, opts, multi, sel, done, onToggle, markFor) => {
     const box = el("div", { class: "opts" + (multi ? " cm" : "") });
+    const ex = done && showEx.has(id);
     permFor(id).forEach((oi, pos) => {
       const o = opts[oi], ok = !!o[1], selected = sel.includes(oi), iid = `o-${id}-${oi}`;
-      let cls = "opt" + (selected && !done ? " sel" : ""), mark = "";
+      let cls = "opt" + (selected && !done ? " sel" : ""), sr = "";
       if (done) {
-        if (ok && selected) { cls += " r-ok"; mark = "✓ corect"; }
-        else if (ok) { cls += " r-miss"; mark = multi ? "corectă, nebifată" : "răspunsul corect"; }
-        else if (selected) { cls += " r-bad"; mark = "✕ greșit"; }
+        if (ok && selected) { cls += " r-ok"; sr = " (corect, ales)"; }
+        else if (ok) { cls += " r-miss"; sr = " (răspuns corect)"; }
+        else if (selected) { cls += " r-bad"; sr = " (greșit, ales)"; }
       }
       box.append(el("div", { class: cls },
         el("input", { type: multi ? "checkbox" : "radio", name: "o-" + id, id: iid, checked: selected, disabled: done, onchange: () => onToggle(oi) }),
         el("label", { for: iid },
           el("span", { class: "letter", "aria-hidden": "true", text: LET[pos] }),
-          el("span", { class: "otext" }, el("span", { class: "vh", text: LET[pos] + ". " }), o[0]),
-          el("span", { class: "mark", text: mark })),
-        el("p", { class: "why" }, markFor(o, oi, pos))));
+          el("span", { class: "otext" }, el("span", { class: "vh", text: LET[pos] + ". " }), o[0], el("span", { class: "vh", text: sr }))),
+        ex ? el("p", { class: "why" }, markFor(o, oi, pos)) : null));
     });
     return box;
   };
-  const verdict = (res, txt) => el("p", { class: "verdict " + res, role: "status" },
-    el("span", { "aria-hidden": "true", text: res === "ok" ? "✓" : res === "part" ? "◐" : "✕" }), txt);
+  // bara de rezultat: Corect / Selectat / puncte + Explicații + Următoarea
+  const lettersOf = (id, pred) => permFor(id).map((oi, pos) => (pred(oi) ? LET[pos] : "")).join("");
+  const resultBar = (e, res, info, onRedo, withEx = true) => {
+    const id = e.it.id, open = showEx.has(id);
+    const pts = res === "ok" ? 1 : 0;
+    return el("div", {},
+      el("div", { class: "resultbar" },
+        el("div", { class: "score " + res, role: "status" },
+          el("span", { class: "ico", "aria-hidden": "true", text: res === "ok" ? "✓" : res === "part" ? "~" : "✕" }),
+          el("span", { class: "sel-info" }, ...info.flatMap((x, i) => (i ? [el("br"), x] : [x]))),
+          el("span", { class: "pts" }, el("b", { text: String(pts) }), pts === 1 ? "punct" : "puncte")),
+        el("div", { class: "result-btns" },
+          !withEx ? null : el("button", { class: "btn outline", type: "button", "aria-pressed": open ? "true" : "false",
+            onclick: () => { open ? showEx.delete(id) : showEx.add(id); render(); } },
+            bulb(), open ? "Ascunde explicațiile" : "Explicații"),
+          el("button", { class: "btn primary", type: "button", disabled: st.idx >= st.list.length - 1, onclick: () => go(1), text: e.k === "g" ? "Următoarea grilă" : "Următoarea întrebare" }))),
+      el("button", { class: "linkbtn small redo", type: "button", onclick: onRedo, text: "Răspunde din nou" }));
+  };
 
   // ---------- grile ----------
   const gradeQ = (q, sel) => {
@@ -150,25 +172,24 @@
   };
   const renderGrila = (e) => {
     const q = e.it, r = store.grile[q.id] || { sel: [], done: false }, multi = q.tip === "CM";
+    const wrap = el("div", { class: "qwrap" }, srcLine(e));
     const card = el("article", { class: "card" + (r.done ? " checked" : "") });
-    card.append(metaRow(e, multi ? "Complement multiplu" : "Complement simplu", multi ? "cm" : "", multi ? "Bifează toate variantele corecte (2–4)." : "Alege o singură variantă."));
-    const fs = el("fieldset", {}, el("legend", { class: "stem", text: q.q }));
+    const fs = el("fieldset", {}, stem(q.q));
+    if (multi && !r.done) fs.append(el("p", { class: "hint", style: "margin:-8px 0 14px", text: "Complement multiplu – bifează toate variantele corecte (2–4)." }));
     fs.append(optionList(q.id, q.o, multi, r.sel, r.done, (oi) => toggle(e, oi), (o) => o[2]));
     card.append(fs);
-    const actions = el("div", { class: "actions" });
-    if (!r.done) {
-      actions.append(
-        el("button", { class: "btn primary", type: "button", disabled: r.sel.length === 0, onclick: () => check(e), text: "Verifică răspunsul" }),
-        el("p", { class: "hint", text: r.sel.length ? "" : "Poți trece mai departe fără să răspunzi, cu săgețile de jos." }));
-    } else {
-      const nCorr = q.o.filter((o) => o[1]).length;
-      card.append(verdict(r.res, r.res === "ok" ? "Răspuns corect." : r.res === "part" ? `Parțial: variantele bifate sunt corecte, dar lipsesc ${nCorr - r.sel.length}.` : "Răspuns greșit."));
-      actions.append(el("button", { class: "btn", type: "button", onclick: () => { delete store.grile[q.id]; save(); render(); }, text: "Răspunde din nou" }));
-    }
-    card.append(actions);
-    if (r.done && q.cit) card.append(el("div", { class: "book" },
+    if (r.done && showEx.has(q.id) && q.cit) card.append(el("div", { class: "book" },
       el("p", { class: "lbl", text: "Din carte" }), el("blockquote", { text: q.cit }), el("cite", { text: `${q.src}${q.pg ? ", p. " + q.pg : ""}` })));
-    return card;
+    wrap.append(card);
+    if (!r.done) {
+      wrap.append(el("div", { class: "actions" },
+        el("button", { class: "btn primary", type: "button", disabled: r.sel.length === 0, onclick: () => check(e), text: "Verifică răspunsul" }),
+        el("p", { class: "hint", text: r.sel.length ? "" : "Poți trece mai departe fără să răspunzi, cu săgețile de jos." })));
+    } else {
+      const corr = lettersOf(q.id, (oi) => q.o[oi][1]), sel = lettersOf(q.id, (oi) => r.sel.includes(oi));
+      wrap.append(resultBar(e, r.res, [`Corect: ${corr}`, `Selectat: ${sel}`], () => { delete store.grile[q.id]; showEx.delete(q.id); save(); render(); }));
+    }
+    return wrap;
   };
 
   // ---------- imagini (cloze) ----------
@@ -212,50 +233,56 @@
     const perm = permFor(c.id);
     // variantele greșite din aceeași planșă, marcate pe imagine după răspuns
     const others = r.done && how === "choice" ? perm.map((oi, pos) => [LET[pos], c.o[oi]]).filter(([, o]) => !o[1] && o[2]).map(([l, o]) => [l, o[2]]) : [];
+    const wrap = el("div", { class: "qwrap" }, srcLine(e));
     const card = el("article", { class: "card" + (r.done ? " checked revealed" : "") });
-    card.append(metaRow(e, "Imagine", "", "Ce structură se află sub dreptunghiul albastru?"));
     const plate = plateEl(c, r.done, others);
-    card.append(plate);
     let z = false;
-    card.append(el("div", { class: "plate-tools" },
+    const tools = el("div", { class: "plate-tools" },
       el("span", { text: `Netter, Atlas of Human Anatomy, ed. a 7-a – ${p.plate || "planșă"}` }),
       el("span", {},
         el("button", { class: "btn", type: "button", onclick: (ev) => { z = !z; plate.classList.toggle("z2", z); ev.currentTarget.textContent = z ? "Micșorează" : "Mărește"; if (z) requestAnimationFrame(() => scrollToTarget(plate)); }, text: "Mărește" }),
         " ",
-        el("button", { class: "btn", type: "button", onclick: () => openZoom(c, r.done, others), text: "Ecran complet" }))));
+        el("button", { class: "btn", type: "button", onclick: () => openZoom(c, r.done, others), text: "Ecran complet" })));
+    const reveal = () => el("div", { class: "reveal" },
+      el("p", { class: "ans", text: c.ans[0].toUpperCase() + c.ans.slice(1) }),
+      el("p", { class: "en", text: `Eticheta din atlas (engleză): ${c.en}` }),
+      el("p", { class: "en", text: `Planșa: ${p.plate || ""} – ${p.title}` }));
+    const redo = () => { delete store.img[c.id]; showEx.delete(c.id); save(); render(); };
 
     if (how === "choice") {
-      const fs = el("fieldset", {}, el("legend", { class: "vh", text: "Alege denumirea structurii" }));
+      const fs = el("fieldset", {}, stem("Ce structură se află sub dreptunghiul albastru?"), plate, tools);
       fs.append(optionList(c.id, c.o, false, r.sel || [], r.done, (oi) => toggle(e, oi), (o, oi, pos) => {
         if (o[1]) return el("span", {}, "Corect. În atlas: ", el("span", { class: "en", text: o[3] }), ".");
         if (o[2]) return el("span", {}, `Greșit: aceasta este structura încadrată cu litera ${LET[pos]} pe imagine (în atlas: `, el("span", { class: "en", text: o[3] }), ").");
         return el("span", {}, "Greșit: este o altă structură (în atlas: ", el("span", { class: "en", text: o[3] }), "), care nu e cea indicată.");
       }));
       card.append(fs);
-      if (!r.done) card.append(el("div", { class: "actions" },
+      if (r.done && showEx.has(c.id)) card.append(reveal());
+      wrap.append(card);
+      if (!r.done) wrap.append(el("div", { class: "actions" },
         el("button", { class: "btn primary", type: "button", disabled: !(r.sel || []).length, onclick: () => check(e), text: "Verifică răspunsul" }),
         el("p", { class: "hint", text: (r.sel || []).length ? "" : "Poți trece mai departe fără să răspunzi, cu săgețile de jos." })));
-    } else if (!r.done) {
+      else wrap.append(resultBar(e, r.res === "ok" ? "ok" : "bad",
+        [`Corect: ${lettersOf(c.id, (oi) => c.o[oi][1])}`, `Selectat: ${lettersOf(c.id, (oi) => (r.sel || []).includes(oi))}`], redo));
+      return wrap;
+    }
+
+    card.append(stem("Ce structură se află sub dreptunghiul albastru?", "p"), plate, tools);
+    if (!r.done) {
       const inp = el("input", { type: "text", id: "clozeIn", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "Scrie denumirea în română", value: r.typed || "", "aria-label": "Denumirea structurii" });
       inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); checkText(c, inp.value); } });
       card.append(el("div", { class: "answer-row" }, inp,
         el("button", { class: "btn primary", type: "button", onclick: () => checkText(c, inp.value), text: "Verifică" }),
         el("button", { class: "btn", type: "button", onclick: () => checkText(c, inp.value, true), text: "Arată răspunsul" })));
+      wrap.append(card);
+      return wrap;
     }
-
-    if (r.done) {
-      const txt = how === "choice" ? (r.res === "ok" ? "Corect." : "Greșit.") : r.res === "ok" ? "Corect." : r.typed ? `Ai scris: „${r.typed}”.` : "Ai cerut răspunsul.";
-      card.append(verdict(r.res === "ok" ? "ok" : "bad", txt));
-      card.append(el("div", { class: "reveal" },
-        el("p", { class: "ans", text: c.ans[0].toUpperCase() + c.ans.slice(1) }),
-        el("p", { class: "en", text: `Eticheta din atlas (engleză): ${c.en}` }),
-        el("p", { class: "en", text: `Planșa: ${p.plate || ""} – ${p.title}` })));
-      const sg = el("div", { class: "selfgrade" });
-      if (how === "text" && r.res !== "ok" && r.typed) sg.append(el("button", { class: "btn", type: "button", onclick: () => { r.res = "ok"; save(); render(); }, text: "Am scris corect, consideră răspunsul bun" }));
-      sg.append(el("button", { class: "btn", type: "button", onclick: () => { delete store.img[c.id]; save(); render(); }, text: "Răspunde din nou" }));
-      card.append(sg);
-    }
-    return card;
+    card.append(reveal());
+    if (r.res !== "ok" && r.typed) card.append(el("div", { class: "selfgrade" },
+      el("button", { class: "btn", type: "button", onclick: () => { r.res = "ok"; save(); render(); }, text: "Am scris corect, consideră răspunsul bun" })));
+    wrap.append(card);
+    wrap.append(resultBar(e, r.res === "ok" ? "ok" : "bad", [`Răspuns: ${c.ans}`, `Scris: ${r.typed || "–"}`], redo, false));
+    return wrap;
   };
   const checkText = (c, typed, give) => {
     const r = store.img[c.id] = { typed: (typed || "").trim(), done: true, res: "bad", how: "text" };
@@ -310,7 +337,7 @@
     } else stage.append(e.k === "g" ? renderGrila(e) : renderCloze(e));
     $("#count").textContent = st.list.length ? `${st.idx + 1} din ${st.list.length}` : "0 întrebări";
     $("#prev").disabled = st.idx <= 0; $("#next").disabled = st.idx >= st.list.length - 1;
-    if (focusResult) { const v = stage.querySelector(".verdict"); if (v) v.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+    if (focusResult) { const v = stage.querySelector(".resultbar"); if (v) v.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
   };
   const go = (d) => {
     const n = st.idx + d; if (n < 0 || n >= st.list.length) return;
