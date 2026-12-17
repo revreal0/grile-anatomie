@@ -7,7 +7,7 @@ Site de autoevaluare: grile cu complement simplu și multiplu și întrebări pe
 - GitHub Pages: Settings → Pages → Source: „Deploy from a branch”, branch `main`, folder `/ (root)`.
 
 ## Ce conține
-- `data/quiz.js` – 421 de grile (162 cu complement multiplu), cu explicații pentru toate variantele, citat din carte și pagina.
+- `data/quiz.js` – 652 de grile (203 cu complement multiplu), cu explicații pentru toate variantele, citat din carte și pagina.
 - `data/netter.js` + `img/netter/` – 350 de întrebări pe imagini (50 de planșe din Netter, ed. a 7-a), cu 5 variante sau răspuns scris.
 - Progresul se salvează în browser (localStorage), separat pe fiecare dispozitiv; îl muți cu un cod din Statistici → „Mută progresul”.
 - `manifest.webmanifest`, `sw.js`, `icons/` – aplicația pe ecranul principal și funcționarea fără internet.
