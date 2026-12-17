@@ -229,3 +229,8 @@ legend { padding: 0; }
 .qcap { color: var(--muted); }
 .why .en { font-style: italic; }
 .ver { margin: 0; color: var(--muted); font-size: .72rem; }
+.chap.grp { margin-top: 6px; }
+.chap.grp .chap-n { font-size: .92rem; }
+.chap.grp .chap-t { font-weight: 600; }
+.chap.sub { padding-left: 18px; min-height: 42px; }
+.chap.sub .chap-t { font-size: .86rem; }

@@ -25,16 +25,27 @@
 
   const caps = Object.keys(CAPS).map(Number).sort((a, b) => a - b);
   const short = (c) => CAPS[c].split(",")[0];
+  const capLabel = (c) => (c === 3 ? "3–4" : String(c));
+  const GROUPS = [
+    { id: "g1", label: "1–5", name: "Toracele", caps: caps.filter((c) => c <= 5) },
+    { id: "g2", label: "6–13", name: "Abdomenul", caps: caps.filter((c) => c >= 6 && c <= 13) },
+    { id: "g3", label: "14–25", name: "Pelvisul și perineul", caps: caps.filter((c) => c >= 14) },
+  ];
+  const grp = (sel) => GROUPS.find((g) => g.id === sel || g.caps.includes(sel));
+  const capsOf = (sel) => (sel === "all" ? caps : typeof sel === "string" ? (grp(sel) || { caps }).caps : [sel]);
+  const selTitle = (sel) => sel === "all" ? ["Capitolele 1–25", "Toate capitolele"]
+    : typeof sel === "string" ? [`Capitolele ${grp(sel).label}`, `${grp(sel).name} – ca în sinteza cap. ${grp(sel).label}`]
+    : [`Capitolul ${capLabel(sel)}`, CAPS[sel]];
   const st = { cap: "all", mode: "grile", idx: 0, filter: "all", list: [] };
   if (store.last) {
-    if (store.last.cap === "all" || CAPS[store.last.cap]) st.cap = store.last.cap;
+    if (store.last.cap === "all" || CAPS[store.last.cap] || GROUPS.some((g) => g.id === store.last.cap)) st.cap = store.last.cap;
     if (["grile", "img", "mix"].includes(store.last.mode)) st.mode = store.last.mode;
   }
 
   const grileOf = (c) => QUIZ.filter((q) => q.cap === c).map((it) => ({ k: "g", it }));
   const imgOf = (c) => CLOZE.filter((q) => q.cap === c).map((it) => ({ k: "i", it }));
   const entriesFor = (cap, mode) => {
-    const cs = cap === "all" ? caps : [cap];
+    const cs = capsOf(cap);
     const out = [];
     for (const c of cs) {
       if (mode !== "img") out.push(...grileOf(c));
@@ -74,10 +85,10 @@
     for (const e of es) { const r = recOf(e); if (r && r.done) (r.res === "ok" ? ok++ : bad++); }
     return { ok, bad, total: es.length };
   };
-  const chip = (cap, num, title) => {
+  const chip = (cap, num, title, kind = "") => {
     const s = stats(cap);
     return el("button", {
-      class: "chap", type: "button", "aria-current": st.cap === cap ? "true" : "false", title: cap === "all" ? "Toate capitolele" : CAPS[cap],
+      class: "chap " + kind, type: "button", "aria-current": st.cap === cap ? "true" : "false", title: typeof cap === "number" ? CAPS[cap] : selTitle(cap)[1],
       onclick: () => { st.cap = cap; st.idx = 0; st.filter = "all"; $("#filter").value = "all"; closeSide(); render(true); },
     },
       el("span", { class: "chap-n", text: num }),
@@ -90,8 +101,12 @@
   };
   const renderChapters = () => {
     const nav = $("#chapters"); nav.textContent = "";
-    nav.append(chip("all", "Toate", "capitolele 14–25"));
-    for (const c of caps) nav.append(chip(c, String(c), short(c)));
+    nav.append(chip("all", "Toate", "capitolele 1–25"));
+    const open = grp(st.cap);
+    for (const g of GROUPS) {
+      nav.append(chip(g.id, g.label, g.name, "grp"));
+      if (open === g) for (const c of g.caps) nav.append(chip(c, capLabel(c), short(c), "sub"));
+    }
   };
 
   // ---------- harta întrebărilor ----------
@@ -113,7 +128,7 @@
 
   const srcShort = (src) => /^Papilian/.test(src) ? "Papilian" : /^Curs/.test(src) ? "Curs" : /^Ranga/.test(src) ? "Ranga" : src;
   const srcLine = (e) => {
-    const it = e.it, parts = [`${it.cap}. ${short(it.cap)}`];
+    const it = e.it, parts = [`${capLabel(it.cap)}. ${short(it.cap)}`];
     if (e.k === "g") { parts.push(srcShort(it.src)); if (it.pg) parts.push(`Pag. ${it.pg}`); parts.push(it.tip === "CM" ? "Complement multiplu" : "Complement simplu"); }
     else { const p = PLATES[it.page]; parts.push("Netter"); if (p.plate) parts.push(p.plate); }
     return el("p", { class: "qsrc", text: parts.join(" · ") });
@@ -321,9 +336,10 @@
   const render = (rebuild = false, focusResult = false) => {
     if (rebuild) buildList();
     store.last = { cap: st.cap, mode: st.mode }; save();
-    $("#capNum").textContent = st.cap === "all" ? "Capitolele 14–25" : `Capitolul ${st.cap}`;
-    $("#capTitle").textContent = st.cap === "all" ? "Toate capitolele" : CAPS[st.cap];
-    document.title = (st.cap === "all" ? "Toate capitolele" : `Cap. ${st.cap}`) + " – grile de anatomie";
+    const [tNum, tTitle] = selTitle(st.cap);
+    $("#capNum").textContent = tNum;
+    $("#capTitle").textContent = tTitle;
+    document.title = tNum + " – grile de anatomie";
     for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-checked", b.dataset.mode === st.mode);
     for (const b of document.querySelectorAll("[data-cloze]")) b.setAttribute("aria-checked", b.dataset.cloze === store.cloze);
     $("#ctlCloze").hidden = st.mode === "grile";
@@ -359,7 +375,7 @@
   $("#shuffle").addEventListener("change", (ev) => { store.shuffle = ev.target.checked; store.perm = {}; save(); render(); });
   $("#shuffleQ").addEventListener("change", (ev) => { store.shuffleQ = ev.target.checked; if (store.shuffleQ) store.seed = Math.floor(Math.random() * 1e9); st.idx = 0; save(); render(true); });
   $("#resetCap").addEventListener("click", () => {
-    const what = st.cap === "all" ? "toate capitolele" : `capitolul ${st.cap}`;
+    const what = selTitle(st.cap)[0].toLowerCase();
     if (!confirm(`Ștergi progresul pentru ${what} (${st.mode === "grile" ? "grile" : st.mode === "img" ? "imagini" : "grile și imagini"})?`)) return;
     for (const e of entriesFor(st.cap, st.mode)) delete (e.k === "g" ? store.grile : store.img)[e.it.id];
     save(); st.idx = 0; render(true);
