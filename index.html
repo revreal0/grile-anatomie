@@ -4,96 +4,173 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Grile de anatomie – capitolele 14–25</title>
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191F28" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grile anatomie">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Grile de anatomie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261217132500">
+<link rel="stylesheet" href="styles.css?v=20261217173051">
 </head>
 <body>
 <a class="skip" href="#stage">Sari la întrebare</a>
 
 <div class="shell">
-<aside class="side" id="side" aria-label="Capitole">
+<aside class="side" id="side" aria-label="Meniu">
   <div class="brand">
     <p class="brand-title">Grile de anatomie</p>
     <p class="brand-sub">Papilian, Ranga, Curs, Netter</p>
   </div>
-  <nav class="chapters" id="chapters"></nav>
+  <nav class="views" aria-label="Secțiuni">
+    <button type="button" data-view="practice">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/></svg>Exersez</button>
+    <button type="button" data-view="test">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M10 3h4"/></svg>Test<span class="badge" hidden>în curs</span></button>
+    <button type="button" data-view="stats">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Statistici</button>
+  </nav>
+  <p class="side-lbl">Capitole</p>
+  <nav class="chapters" id="chapters" aria-label="Capitole"></nav>
   <div class="side-foot">
-    <p class="ver">Versiunea din 17.12</p>
-    <button class="linkbtn" id="resetCap" type="button">Șterge progresul pentru selecția curentă</button>
+    <div class="ios-tip" id="iosTip" hidden>
+      <p><b>Pune-l pe ecranul principal:</b> în Safari apasă Partajează, apoi „Adaugă pe ecranul principal”. Se deschide ca o aplicație și merge și fără internet. Progresul din Safari nu trece singur în aplicație: îl muți din Statistici → „Mută progresul”.</p>
+      <button class="linkbtn small" id="iosTipClose" type="button">Am înțeles</button>
+    </div>
+    <div class="theme-row">
+      <span class="ctl-lbl" id="lblTheme">Temă</span>
+      <div class="seg mini" role="radiogroup" aria-labelledby="lblTheme">
+        <button role="radio" data-theme-btn="auto" type="button">Auto</button>
+        <button role="radio" data-theme-btn="light" type="button">Zi</button>
+        <button role="radio" data-theme-btn="dark" type="button">Noapte</button>
+      </div>
+    </div>
+    <button class="linkbtn small" id="resetCap" type="button">Șterge progresul pentru selecția curentă</button>
+    <p class="ver">Versiunea din 17.12, seara</p>
   </div>
 </aside>
+
 <main class="main" id="main">
   <header class="top">
-    <button class="iconbtn menu" id="menuBtn" type="button" aria-label="Capitole" aria-controls="side" aria-expanded="false">
+    <button class="iconbtn menu" id="menuBtn" type="button" aria-label="Meniu și capitole" aria-controls="side" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <div class="cap-head">
-      <p class="cap-num" id="capNum"></p>
+      <p class="cap-num"><span id="capNum"></span><span class="mcount" id="mcount"></span></p>
       <h1 class="cap-title" id="capTitle"></h1>
     </div>
+    <button class="iconbtn setbtn" id="setBtn" type="button" aria-label="Setări" aria-controls="controls" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    </button>
   </header>
 
-  <div class="controls">
-    <div class="ctl">
-      <span class="ctl-lbl" id="lblTip">Întrebări</span>
-      <div class="seg" role="radiogroup" aria-labelledby="lblTip">
-        <button role="radio" data-mode="grile" type="button">Grile</button>
-        <button role="radio" data-mode="img" type="button">Imagini</button>
-        <button role="radio" data-mode="mix" type="button">Amestecate</button>
+  <section id="vPractice">
+    <div class="controls" id="controls" role="region" aria-label="Setări">
+      <div class="sheet-head">
+        <p>Setări</p>
+        <button class="iconbtn" id="setClose" type="button" aria-label="Închide setările">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="ctl" id="ctlMode">
+        <span class="ctl-lbl" id="lblTip">Întrebări</span>
+        <div class="seg" role="radiogroup" aria-labelledby="lblTip">
+          <button role="radio" data-mode="grile" type="button">Grile</button>
+          <button role="radio" data-mode="img" type="button">Imagini</button>
+          <button role="radio" data-mode="mix" type="button">Amestecate</button>
+        </div>
+      </div>
+      <div class="ctl" id="ctlCloze">
+        <span class="ctl-lbl" id="lblCloze">La imagini</span>
+        <div class="seg" role="radiogroup" aria-labelledby="lblCloze">
+          <button role="radio" data-cloze="choice" type="button">Aleg varianta</button>
+          <button role="radio" data-cloze="text" type="button">Scriu răspunsul</button>
+        </div>
+      </div>
+      <label class="ctl filter" id="ctlFilter">
+        <span class="ctl-lbl">Arată</span>
+        <select id="filter">
+          <option value="all">toate întrebările</option>
+          <option value="todo">doar nerezolvate</option>
+          <option value="wrong">doar greșite</option>
+          <option value="marked">doar marcate</option>
+        </select>
+      </label>
+      <div class="ctl toggles">
+        <label class="toggle"><input type="checkbox" id="shuffleQ"> <span>Amestecă ordinea întrebărilor</span></label>
+        <label class="toggle"><input type="checkbox" id="shuffle"> <span>Amestecă variantele de răspuns</span></label>
       </div>
     </div>
-    <div class="ctl" id="ctlCloze">
-      <span class="ctl-lbl" id="lblCloze">La imagini</span>
-      <div class="seg" role="radiogroup" aria-labelledby="lblCloze">
-        <button role="radio" data-cloze="choice" type="button">Aleg varianta</button>
-        <button role="radio" data-cloze="text" type="button">Scriu răspunsul</button>
+
+    <div class="infobar" id="testbar" hidden>
+      <p id="testInfo"></p>
+      <div class="row-btns">
+        <button class="btn small" id="quitTest" type="button">Renunță</button>
+        <button class="btn small primary" id="endTest" type="button">Termină testul</button>
       </div>
     </div>
-    <label class="ctl filter">
-      <span class="ctl-lbl">Arată</span>
-      <select id="filter">
-        <option value="all">toate întrebările</option>
-        <option value="todo">doar nerezolvate</option>
-        <option value="wrong">doar greșite</option>
-      </select>
-    </label>
-    <div class="ctl toggles">
-      <label class="toggle"><input type="checkbox" id="shuffleQ"> <span>Amestecă ordinea întrebărilor</span></label>
-      <label class="toggle"><input type="checkbox" id="shuffle"> <span>Amestecă variantele de răspuns</span></label>
+    <div class="infobar" id="custombar" hidden>
+      <p>Revezi întrebările alese, cu răspunsurile tale marcate.</p>
+      <button class="btn small" id="exitCustom" type="button">Înapoi la capitole</button>
     </div>
-  </div>
 
-  <div class="ruler" id="ruler" aria-label="Harta întrebărilor"></div>
+    <div class="ruler" id="ruler" aria-label="Harta întrebărilor"></div>
+    <section class="stage" id="stage" aria-live="polite" tabindex="-1"></section>
+  </section>
 
-  <section class="stage" id="stage" aria-live="polite" tabindex="-1"></section>
+  <section id="vTest" hidden></section>
+  <section id="vStats" hidden></section>
 
-  <nav class="pager" aria-label="Navigare între întrebări">
+  <nav class="pager" id="pager" aria-label="Navigare între întrebări">
     <button class="nav prev" id="prev" type="button" aria-label="Întrebarea anterioară">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
     </button>
-    <p class="count" id="count"></p>
+    <div class="pager-mid">
+      <p class="count" id="count"></p>
+      <button class="btn primary act" id="act" type="button">Verifică</button>
+    </div>
     <button class="nav next" id="next" type="button" aria-label="Întrebarea următoare">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
     </button>
   </nav>
   <footer class="foot">
-    <p class="keys">Tastatură: ← → pentru navigare, A–E pentru variante, Enter pentru verificare.</p>
+    <p class="keys">Tastatură: ← → navigare · A–E variante · Enter verificare · M marchează</p>
   </footer>
 </main>
 </div>
 <div class="scrim" id="scrim" hidden></div>
 
 <div class="zoom" id="zoom" hidden role="dialog" aria-modal="true" aria-label="Imagine mărită">
-  <button class="iconbtn zoom-close" id="zoomClose" type="button" aria-label="Închide imaginea mărită">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-  </button>
+  <div class="zoom-bar">
+    <button class="iconbtn" id="zoomOut" type="button" aria-label="Micșorează">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+    </button>
+    <button class="zoom-level" id="zoomFit" type="button" aria-label="Potrivește pe ecran"><span id="zoomLevel">100%</span></button>
+    <button class="iconbtn" id="zoomIn" type="button" aria-label="Mărește">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+    </button>
+    <p class="zoom-hint">Ciupește cu două degete sau atinge de două ori</p>
+    <button class="iconbtn" id="zoomClose" type="button" aria-label="Închide imaginea mărită">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
   <div class="zoom-body" id="zoomBody"></div>
 </div>
-<script src="data/quiz.js?v=20261217132500"></script>
-<script src="data/netter.js?v=20261217132500"></script>
-<script src="app.js?v=20261217132500"></script>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="data/quiz.js?v=20261217173051"></script>
+<script src="data/netter.js?v=20261217173051"></script>
+<script src="app.js?v=20261217173051"></script>
+<script>
+  if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+</script>
 </body>
 </html>
