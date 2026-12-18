@@ -170,7 +170,7 @@
       }));
     });
     const cur = r.querySelector('[aria-current="true"]');
-    if (cur) r.scrollLeft = cur.offsetLeft - r.clientWidth / 2 + cur.clientWidth / 2;
+    if (cur) { const rr = r.getBoundingClientRect(), cr = cur.getBoundingClientRect(); r.scrollLeft = Math.max(0, r.scrollLeft + cr.left - rr.left - rr.width / 2 + cr.width / 2); }
   };
 
   // ---------- elemente comune ale întrebării ----------
@@ -210,10 +210,21 @@
         el("input", { type: multi ? "checkbox" : "radio", name: "o-" + id, id: iid, checked: selected, disabled: done, onchange: () => onToggle(oi) }),
         el("label", { for: iid },
           el("span", { class: "letter", "aria-hidden": "true", text: LET[pos] }),
-          el("span", { class: "otext" }, el("span", { class: "vh", text: LET[pos] + ". " }), o[0], el("span", { class: "vh", text: sr }))),
-        ex ? el("p", { class: "why" }, markFor(o, oi, pos)) : null));
+          el("span", { class: "otext" }, el("span", { class: "vh", text: LET[pos] + ". " }), o[0], el("span", { class: "vh", text: sr }),
+            done && (selected || ok) ? el("span", { class: "otag " + (ok ? "t-ok" : "t-bad"), "aria-hidden": "true" },
+              el("span", { class: "otag-i", text: ok ? "✓" : "✕" }), selected ? "Alegerea ta" : "Răspuns corect") : null)),
+        ex ? el("p", { class: "why" }, verdict(markFor(o, oi, pos))) : null));
     });
     return box;
+  };
+  // „Corect.” / „Fals:” / „Greșit:” de la începutul explicației, evidențiat (textul rămâne același)
+  const VD = /^(Corect\.|Corect:|Fals\.|Fals:|Greșit\.|Greșit:)\s*/;
+  const verdict = (x) => {
+    const split = (t) => { const m = t.match(VD); return m ? [el("b", { class: "vd " + (m[1][0] === "C" ? "vd-ok" : "vd-bad"), text: m[1] }), " " + t.slice(m[0].length)] : [t]; };
+    if (typeof x === "string") return el("span", {}, ...split(x));
+    const f = x && x.firstChild;
+    if (f && f.nodeType === 3) { const parts = split(f.textContent); if (parts.length > 1) { f.replaceWith(...parts); } }
+    return x;
   };
   const lettersOf = (id, pred) => permFor(id).map((oi, pos) => (pred(oi) ? LET[pos] : "")).join("") || "–";
   const resultBar = (e, res, info, onRedo, withEx = true) => {
@@ -222,6 +233,7 @@
       el("div", { class: "resultbar" },
         el("div", { class: "score " + res, role: "status" },
           el("span", { class: "ico", "aria-hidden": "true", text: res === "ok" ? "✓" : res === "part" ? "~" : "✕" }),
+          el("b", { class: "verdict", text: res === "ok" ? "Ai răspuns corect" : res === "part" ? "Răspuns parțial" : "Ai greșit" }),
           el("span", { class: "sel-info" }, ...info.flatMap((x, i) => (i ? [el("br"), x] : [x]))),
           el("span", { class: "pts" }, el("b", { text: String(pts) }), pts === 1 ? "punct" : "puncte")),
         el("div", { class: "result-btns" },
@@ -684,6 +696,7 @@
     else if (st.custom) { tNum = "Revizuire"; tTitle = st.custom.title; }
     else [tNum, tTitle] = selTitle(st.cap);
     $("#capNum").textContent = tNum; $("#capTitle").textContent = tTitle;
+    renderHeadProgress();
     document.title = tNum + " – grile de anatomie";
 
     if (st.view === "stats") { renderStats(); $("#mcount").textContent = ""; return; }
@@ -716,6 +729,27 @@
     renderAct(e, T);
     if (focusResult) { const v = stage.querySelector(".resultbar"); if (v) v.scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" }); }
   };
+  // bara de progres din antet: cât ai rezolvat din selecția curentă
+  function renderHeadProgress() {
+    const hp = $("#hprog"), hs = $("#hstat");
+    let ok = 0, bad = 0, n = 0, txt = "";
+    if (inTest()) {
+      n = store.test.ids.length; ok = Object.values(store.test.ans).filter((a) => a && a.length).length;
+      txt = `${ok} din ${n} cu răspuns`;
+      hp.dataset.mode = "test";
+    } else if (st.view === "practice") {
+      const es = st.custom ? st.custom.entries : entriesFor(st.cap, st.mode);
+      n = es.length;
+      for (const e of es) { const r = recOf(e); if (r && r.done) { if (r.res === "ok") ok++; else bad++; } }
+      const d = ok + bad;
+      txt = d ? `${d} din ${n} rezolvate · ${Math.round((100 * ok) / d)}% corecte` : `${n} întrebări, niciuna rezolvată încă`;
+      hp.dataset.mode = "practice";
+    }
+    hp.hidden = hs.hidden = !n;
+    hp.querySelector(".hp-ok").style.width = `${(100 * ok) / (n || 1)}%`;
+    hp.querySelector(".hp-bad").style.width = `${(100 * bad) / (n || 1)}%`;
+    hs.textContent = txt;
+  }
   // butonul mare din bara de jos (telefon)
   const renderAct = (e, T) => {
     const a = $("#act");
@@ -803,7 +837,7 @@
       const n = st.idx + (dx < 0 ? 1 : -1);
       if (n >= 0 && n < st.list.length) {
         stageEl.classList.remove("swl", "swr"); void stageEl.offsetWidth;
-        if (!reduceMotion()) stageEl.classList.add(dx < 0 ? "swl" : "swr");
+        if (!reduceMotion()) { stageEl.classList.add(dx < 0 ? "swl" : "swr"); setTimeout(() => stageEl.classList.remove("swl", "swr"), 260); }
         go(dx < 0 ? 1 : -1);
       }
     }

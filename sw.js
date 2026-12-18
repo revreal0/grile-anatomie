@@ -1,6 +1,6 @@
 // Funcționare fără internet: paginile și datele se iau întâi de pe rețea (ca să vezi mereu versiunea nouă),
 // iar dacă nu e rețea, din copia salvată. Imaginile se iau din copia salvată, pentru că nu se schimbă.
-const APP = "grile-app-v4";
+const APP = "grile-app-v5";
 const IMG = "grile-img-v1";
 const FONTS = "grile-fonts-v1";
 const CORE = ["./", "index.html", "styles.css", "app.js", "data/quiz.js", "data/netter.js", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];

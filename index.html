@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261217175235">
+<link rel="stylesheet" href="styles.css?v=20261219002806">
 </head>
 <body>
 <a class="skip" href="#stage">Sari la întrebare</a>
@@ -52,7 +52,7 @@
       </div>
     </div>
     <button class="linkbtn small" id="resetCap" type="button">Șterge progresul pentru selecția curentă</button>
-    <p class="ver">Versiunea din 17.12 · 652 de grile</p>
+    <p class="ver">Versiunea din 19.12 · 652 de grile</p>
   </div>
 </aside>
 
@@ -64,10 +64,12 @@
     <div class="cap-head">
       <p class="cap-num"><span id="capNum"></span><span class="mcount" id="mcount"></span></p>
       <h1 class="cap-title" id="capTitle"></h1>
+      <p class="hstat" id="hstat" hidden></p>
     </div>
     <button class="iconbtn setbtn" id="setBtn" type="button" aria-label="Setări" aria-controls="controls" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
     </button>
+    <div class="hprog" id="hprog" aria-hidden="true" hidden><i class="hp-ok"></i><i class="hp-bad"></i></div>
   </header>
 
   <section id="vPractice">
@@ -164,9 +166,9 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="data/quiz.js?v=20261217175235"></script>
-<script src="data/netter.js?v=20261217175235"></script>
-<script src="app.js?v=20261217175235"></script>
+<script src="data/quiz.js?v=20261219002806"></script>
+<script src="data/netter.js?v=20261219002806"></script>
+<script src="app.js?v=20261219002806"></script>
 <script>
   if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
